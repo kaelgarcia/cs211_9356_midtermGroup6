@@ -308,8 +308,21 @@ public class HuffmanCodeSimulator extends JFrame {
         this.root = root;
     }
 
-    
+     // Method to display the decoded text
+    public void displayText(String text) {
+        if (text.isEmpty()) {
+            errorPrompt("No valid text to display.");
+        } else {
+            System.out.println("Decoded Text: " + text);
+        }
+    }
 
+    // Method to display an error message
+    public void errorPrompt(String message) {
+        System.out.println("Error: " + message);
+    }
+
+    
     public static void main(String[] args) {
         SwingUtilities.invokeLater(HuffmanCodeSimulator::new);
     }

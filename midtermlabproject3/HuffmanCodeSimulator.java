@@ -331,17 +331,12 @@ public class HuffmanCodeSimulator extends JFrame {
     }
 
     // Angcaway
-    public void inputHuffmanCode() {
-        Scanner kbd = new Scanner(System.in);
-        System.out.println("Input Huffman Code: ");
-        code = kbd.nextLine();
-    }
-    
-    // Angcaway
     public String huffmanCodeConverter() {
         if (root == null) { // Checks if the huffman tree has been initialized
             throw new IllegalStateException("Huffman Tree not initialized.");
         }
+        
+        code = inputField.getText(); // Get Huffman code from the GUI input field
 
         StringBuilder decodedText = new StringBuilder(); // Builds decoded text character by character
         HuffmanNode current = root; // Start traversal from the root node

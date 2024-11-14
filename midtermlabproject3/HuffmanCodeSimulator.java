@@ -264,7 +264,7 @@ public class HuffmanCodeSimulator extends JFrame {
         model.setRowCount(0);  // Clear the table
         Map<Character, String> huffmanCodes = new HashMap<>();
         generateCodes(root, "", huffmanCodes);
-        for (Map.Entry<Character, Integer> entry : frequencyMap.entrySet()) {
+        for (Map.Entry<Character, Integer> frequencyMap, HuffmanNode root) {
             Character character = entry.getKey();
             Integer frequency = entry.getValue();
             String huffmanCode = huffmanCodes.get(character);

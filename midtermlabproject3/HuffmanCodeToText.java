@@ -1,7 +1,7 @@
 import java.util.*;
 public class HuffmanCodeToText {
     private String code;
-    private HuffmanNode root;
+    private HuffmanNode root; // References HuffmanNode
 
 
     /**

@@ -128,7 +128,7 @@ public class HuffmanCodeSimulator extends JFrame {
         storageSavingsPanel.add(inputPanel);
 
         // Table for Character Frequencies
-        table = new JTable(new DefaultTableModel(new Object[]{"Character", "Frequency"}, 0));
+        table = new JTable(new DefaultTableModel(new Object[]{"Character", "Frequency", "Huffman Code"}, 0));
         table.setFont(new Font("Arial", Font.PLAIN, 14));
         table.getTableHeader().setFont(new Font("Arial", Font.BOLD, 14));
         table.getTableHeader().setBackground(new Color(100, 149, 237));
@@ -172,8 +172,44 @@ public class HuffmanCodeSimulator extends JFrame {
         return storageSavingsPanel;
     }
 
-    
+    //Kerchaten   
+    private void convertToHuffman() {
+        String input = inputField.getText();
+        Map<Character, Integer> frequencyMap = new HashMap<>();
 
+        // Count frequency of each character
+        for (char c : input.toCharArray()) {
+            frequencyMap.put(c, frequencyMap.getOrDefault(c, 0) + 1);
+        }
+
+        // Build the Huffman Tree using HuffmanNode
+        HuffmanNode root = buildHuffmanTree(frequencyMap);
+
+        // Generate Huffman codes
+        Map<Character, String> huffmanCodes = new HashMap<>();
+        generateCodes(root, "", huffmanCodes); // this one
+
+        // Calculate bit lengths and compression percentage
+        int binaryLength = input.length() * 7; // 7 bits per character in ASCII
+        double compressionPercentage = calculateCompressionPercentage(binaryLength, huffmanCodes, frequencyMap);
+
+        // Update the frequency table
+        updateFrequencyTable(frequencyMap, root);
+
+        // Calculate Huffman length using the HuffmanNode methods
+        int huffmanLength = 0;
+        for (Map.Entry<Character, Integer> entry : frequencyMap.entrySet()) {
+            huffmanLength += huffmanCodes.get(entry.getKey()).length() * entry.getValue();
+        }
+
+        // Update labels and progress bar
+        binaryLabel.setText("Binary Length: " + binaryLength + " bits");
+        huffmanLabel.setText("Huffman Length: " + huffmanLength + " bits");
+        progressBar.setValue((int) compressionPercentage);
+        progressBar.setString(String.format("%.2f%%", compressionPercentage));
+    }
+
+    //Kerchaten
     private HuffmanNode buildHuffmanTree(Map<Character, Integer> frequencyMap) {
         PriorityQueue<HuffmanNode> priorityQueue = new PriorityQueue<>();
 
@@ -209,14 +245,30 @@ public class HuffmanCodeSimulator extends JFrame {
         generateCodes(node.getRight(), code + "1", huffmanCodes);
     }
 
-    
+    // Kerchaten
+    private double calculateCompressionPercentage(int binaryLength, Map<Character, String> huffmanCodes, Map<Character, Integer> frequencyMap) {
+        // Calculate the Huffman Length directly within this method
+        int huffmanLength = 0;
+        for (Map.Entry<Character, Integer> entry : frequencyMap.entrySet()) {
+            // Use the getter method for getting the Huffman code length
+            huffmanLength += huffmanCodes.get(entry.getKey()).length() * entry.getValue();
+        }
+
+        // Calculate and return the compression percentage
+        return ((double) (binaryLength - huffmanLength) / binaryLength) * 100;
+    }
 
     // Mabalot
     private void updateFrequencyTable(Map<Character, Integer> frequencyMap) {
         DefaultTableModel model = (DefaultTableModel) table.getModel();
         model.setRowCount(0);  // Clear the table
+        Map<Character, String> huffmanCodes = new HashMap<>();
+        generateCodes(root, "", huffmanCodes);
         for (Map.Entry<Character, Integer> entry : frequencyMap.entrySet()) {
-            model.addRow(new Object[]{entry.getKey(), entry.getValue()});
+            Character character = entry.getKey();
+            Integer frequency = entry.getValue();
+            String huffmanCode = huffmanCodes.get(character);
+            model.addRow(new Object[]{character, frequency, huffmanCode});
         }
     }
 

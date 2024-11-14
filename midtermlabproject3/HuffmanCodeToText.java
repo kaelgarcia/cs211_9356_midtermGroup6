@@ -30,22 +30,26 @@ public class HuffmanCodeToText {
         }
 
         StringBuilder decodedText = new StringBuilder(); // Builds decoded text character by character
-        HuffmanNode current = root; // Returns to the root after decoding a character
+        HuffmanNode current = root; // Start traversal from the root node
 
         for (char bit : huffmanCode.toCharArray()) { // Iterates over each character in the Huffman Code
-            current = (but == '0') ? current.left : current.right;
+            current = (but == '0') ? current.left : current.right; // Traverse left or right based on the bit
 
-            // Characters are stored in the leaf node, which are then appended to decodedText
+            // If a leaf node is reached, append the character and reset traversal to the root
             if (current.isLeaf()) {
                 decodedText.append(current.character);
-                // Returns to root after decoding
-                current = root;
+                current = root; // Reset to root after decoding a character
             }
         }
 
         return decodedText.toString();
     }
 
+    /**
+     * Sets the root of the Huffman Tree.
+     * 
+     * @param root The root node of the Huffman tree.
+     */
 
     public void setRoot(HuffmanNode root) {
         this.root = root;

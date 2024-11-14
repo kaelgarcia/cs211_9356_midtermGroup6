@@ -272,6 +272,53 @@ public class HuffmanCodeSimulator extends JFrame {
         }
     }
 
+    // Angcaway
+    public void inputHuffmanCode() {
+        Scanner kbd = new Scanner(System.in);
+        System.out.println("Input Huffman Code: ");
+        code = kbd.nextLine();
+    }
+    
+    // Angcaway
+    public String huffmanCodeConverter() {
+        if (root == null) { // Checks if the huffman tree has been initialized
+            throw new IllegalStateException("Huffman Tree not initialized.");
+        }
+
+        StringBuilder decodedText = new StringBuilder(); // Builds decoded text character by character
+        HuffmanNode current = root; // Start traversal from the root node
+
+        for (char bit : code.toCharArray()) { // Iterates over each character in the Huffman Code
+            current = (bit == '0') ? current.getLeft() : current.getRight(); // Traverse left or right based on the bit
+
+            // If a leaf node is reached, append the character and reset traversal to the root
+            if (current.isLeaf()) {
+                decodedText.append(current.getCharacter());
+                current = root; // Reset to root after decoding a character
+            }
+        }
+
+        return decodedText.toString();
+    }
+
+    // Angcaway
+    public void setRoot(HuffmanNode root) {
+        this.root = root;
+    }
+
+    // Contreras
+    public void displayText(String text) {
+        if (text == null || text.isEmpty()) {
+            errorPrompt("Decoded text is empty.");
+        } else {
+            System.out.println("Decoded Text: " + text);
+        }
+    }
+
+    // Contreras
+    private void errorPrompt(String s) {
+    }
+
     public static void main(String[] args) {
         SwingUtilities.invokeLater(HuffmanCodeSimulator::new);
     }

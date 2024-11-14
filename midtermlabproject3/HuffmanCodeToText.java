@@ -54,4 +54,38 @@ public class HuffmanCodeToText {
     public void setRoot(HuffmanNode root) {
         this.root = root;
     }
+
+    /**
+     * Displays the decoded text.
+     */
+    public void displayText(String text) {
+        if (text == null || text.isEmpty()) {
+            errorPrompt("Decoded text is empty.");
+        } else {
+            System.out.println("Decoded Text: " + text);
+        }
+    }
+
+    /**
+     * Displays an error message.
+     */
+    public void errorPrompt(String message) {
+        System.out.println("Error: " + message);
+    }
+
+    public static void main(String[] args) {
+        HuffmanCodeToText huffmanDecoder = new HuffmanCodeToText();
+        
+        // Sample setup and execution
+        // huffmanDecoder.setRoot(yourHuffmanTreeRootNode); // Initialize root with Huffman Tree root node
+        huffmanDecoder.inputHuffmanCode();
+
+        try {
+            String decodedText = huffmanDecoder.huffmanCodeConverter();
+            huffmanDecoder.displayText(decodedText);
+        } catch (IllegalStateException e) {
+            huffmanDecoder.errorPrompt(e.getMessage());
+        }
+    }
 }
+

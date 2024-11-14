@@ -13,6 +13,8 @@ public class HuffmanCodeSimulator extends JFrame {
     private JTable table;
     private JProgressBar progressBar;
     private JLabel binaryLabel, huffmanLabel, storageLabel;
+    private HuffmanNode root;
+    private String code;
 
     public HuffmanCodeSimulator() {
         try {

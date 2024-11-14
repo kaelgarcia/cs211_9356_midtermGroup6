@@ -175,7 +175,8 @@ public class HuffmanCodeSimulator extends JFrame {
         return storageSavingsPanel;
     }
 
-     private JPanel HuffmanCodeToText() {
+     // Angcaway
+    private JPanel createHuffmanCodeToText() {
         JPanel huffmanToTextPanel = new JPanel();
         huffmanToTextPanel.setBackground(new Color(245, 245, 245));
         huffmanToTextPanel.setLayout(new BoxLayout(huffmanToTextPanel, BoxLayout.Y_AXIS));
@@ -223,8 +224,6 @@ public class HuffmanCodeSimulator extends JFrame {
         huffmanLabel = new JLabel("Huffman Length: 0 bits");
         huffmanLabel.setFont(new Font("Arial", Font.PLAIN, 14));
         huffmanToTextPanel.add(huffmanLabel);
-
-        huffmanToTextPanel.add(progressBar);
 
         return huffmanToTextPanel;
     }

@@ -45,6 +45,12 @@ public class HuffmanCodeSimulator extends JFrame {
                 e -> cLayout.show(cPanel, "Storage Savings")  // Action Listener
         );
 
+        JButton toHuffmanToTextButton = createStyledButton(
+                "Go to Huffman To Text",
+                "HuffmanToText", // Action Command (if needed for identification)
+                e -> cLayout.show(cPanel, "Huffman To Text")  // Action Listener
+        );
+
         /*
             create new buttons for each option, use createStyledButton for easier formatting
          */
@@ -52,6 +58,7 @@ public class HuffmanCodeSimulator extends JFrame {
         // Create Menu Panel with navigation buttons
         JPanel menuPanel = createMenuPanel();
         menuPanel.add(toStorageSavingsButton);
+        menuPanel.add(toHuffmanToTextButton);
         /*
             add the buttons for each new option here
          */
@@ -65,6 +72,10 @@ public class HuffmanCodeSimulator extends JFrame {
         JPanel storageSavingsPanel = createStorageSavingsPanel();
         storageSavingsPanel.add(backToMenuPanel);
 
+        // Create Huffman to Text Panel with back button
+        JPanel huffmanToTextPanel = createHuffmanCodeToText();
+        huffmanToTextPanel.add(backToMenuPanel);
+
         /*
             add other card layouts for each menu options here, include [backToMenuPanel] after every option
             to give user option to return to the menu
@@ -73,6 +84,7 @@ public class HuffmanCodeSimulator extends JFrame {
         // Add panels to the CardLayout panel
         cPanel.add(menuPanel, "Menu");
         cPanel.add(storageSavingsPanel, "Storage Savings");
+        cPanel.add(huffmanToTextPanel, "Huffman to Text");
 
         /*
             add the new card panels to the main cPanel

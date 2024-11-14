@@ -10,9 +10,10 @@ import java.util.PriorityQueue;
 
 public class HuffmanCodeSimulator extends JFrame {
     private JTextField inputField;
+    private JTextArea decodedTextArea;
     private JTable table;
     private JProgressBar progressBar;
-    private JLabel binaryLabel, huffmanLabel, storageLabel;
+    private JLabel binaryLabel, huffmanLabel, storageLabel, decodedTextLabel;
     private HuffmanNode root;
     private String code;
 
@@ -209,6 +210,60 @@ public class HuffmanCodeSimulator extends JFrame {
         huffmanLabel.setText("Huffman Length: " + huffmanLength + " bits");
         progressBar.setValue((int) compressionPercentage);
         progressBar.setString(String.format("%.2f%%", compressionPercentage));
+    }
+
+    private JPanel HuffmanCodeToText() {
+        JPanel huffmanToTextPanel = new JPanel();
+        huffmanToTextPanel.setBackground(new Color(245, 245, 245));
+        huffmanToTextPanel.setLayout(new BoxLayout(huffmanToTextPanel, BoxLayout.Y_AXIS));
+        huffmanToTextPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        // Input Field Panel
+        JPanel inputPanel = new JPanel();
+        inputPanel.setBackground(new Color(245, 245, 245));
+        inputPanel.setLayout(new FlowLayout(FlowLayout.LEFT));
+
+        inputField = new JTextField(20);
+        inputField.setFont(new Font("Arial", Font.PLAIN, 14));
+        inputField.addActionListener(e -> huffmanCodeConverter());
+
+        JButton convertButton = createStyledButton(
+                "Convert to Text",
+                "huffmanCodeConverter",
+                e -> huffmanCodeConverter()
+        );
+
+        inputPanel.add(new JLabel("Enter Huffman Code:"));
+        inputPanel.add(inputField);
+        inputPanel.add(convertButton);
+        huffmanToTextPanel.add(inputPanel);
+
+        // Label to display decoded text
+        decodedTextLabel = new JLabel("Decoded Text: ");
+        decodedTextLabel.setFont(new Font("Arial", Font.PLAIN, 14));
+        huffmanToTextPanel.add(decodedTextLabel);
+
+        decodedTextArea = new JTextArea(5, 30);
+        decodedTextArea.setFont(new Font("Arial", Font.PLAIN, 14));
+        decodedTextArea.setLineWrap(true);
+        decodedTextArea.setWrapStyleWord(true);
+        decodedTextArea.setEditable(false);
+
+        JScrollPane decodedTextScrollPane = new JScrollPane(decodedTextArea);
+        decodedTextScrollPane.setPreferredSize(new Dimension(400, 100));
+        huffmanToTextPanel.add(decodedTextScrollPane);
+
+        binaryLabel = new JLabel("Binary Length: 0 bits");
+        binaryLabel.setFont(new Font("Arial", Font.PLAIN, 14));
+        huffmanToTextPanel.add(binaryLabel);
+
+        huffmanLabel = new JLabel("Huffman Length: 0 bits");
+        huffmanLabel.setFont(new Font("Arial", Font.PLAIN, 14));
+        huffmanToTextPanel.add(huffmanLabel);
+
+        huffmanToTextPanel.add(progressBar);
+
+        return huffmanToTextPanel;
     }
 
     //Kerchaten

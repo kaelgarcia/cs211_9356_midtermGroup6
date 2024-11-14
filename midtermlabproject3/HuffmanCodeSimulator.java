@@ -308,18 +308,7 @@ public class HuffmanCodeSimulator extends JFrame {
         this.root = root;
     }
 
-    // Contreras
-    public void displayText(String text) {
-        if (text == null || text.isEmpty()) {
-            errorPrompt("Decoded text is empty.");
-        } else {
-            System.out.println("Decoded Text: " + text);
-        }
-    }
-
-    // Contreras
-    private void errorPrompt(String s) {
-    }
+    
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(HuffmanCodeSimulator::new);

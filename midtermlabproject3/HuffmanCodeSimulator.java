@@ -47,8 +47,10 @@ public class HuffmanCodeSimulator extends JFrame {
 
         JButton toHuffmanToTextButton = createStyledButton(
                 "Go to Huffman To Text",
-                "HuffmanToText", // Action Command (if needed for identification)
-                e -> cLayout.show(cPanel, "Huffman To Text")  // Action Listener
+                "HuffmanToText",
+                e -> {
+                    cLayout.show(cPanel, "Huffman to Text");
+                }
         );
 
         /*
@@ -342,27 +344,27 @@ public class HuffmanCodeSimulator extends JFrame {
     }
 
     // Angcaway
-    public String huffmanCodeConverter() {
-        if (root == null) { // Checks if the huffman tree has been initialized
+    private String huffmanCodeConverter() {
+        if (root == null) { // Checks if the Huffman tree has been initialized
             throw new IllegalStateException("Huffman Tree not initialized.");
         }
-        
-        code = inputField.getText(); // Get Huffman code from the GUI input field
 
+        code = inputField.getText();  // Huffman code input
         StringBuilder decodedText = new StringBuilder(); // Builds decoded text character by character
-        HuffmanNode current = root; // Start traversal from the root node
+        HuffmanNode current = root;  // Start traversal from the root node
 
-        for (char bit : code.toCharArray()) { // Iterates over each character in the Huffman Code
-            current = (bit == '0') ? current.getLeft() : current.getRight(); // Traverse left or right based on the bit
+        for (char bit : code.toCharArray()) {  // Iterate over each character (bit) in the Huffman Code
+            // Traverse left (0) or right (1) based on the bit
+            current = (bit == '0') ? current.getLeft() : current.getRight();
 
             // If a leaf node is reached, append the character and reset traversal to the root
             if (current.isLeaf()) {
-                decodedText.append(current.getCharacter());
-                current = root; // Reset to root after decoding a character
+                decodedText.append(current.getCharacter());  // Append decoded character
+                current = root;  // Reset to root after decoding a character
             }
         }
 
-        return decodedText.toString();
+        return decodedText.toString();  // Return the decoded text
     }
 
     // Angcaway

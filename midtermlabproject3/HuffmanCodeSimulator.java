@@ -4,6 +4,7 @@ import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.ActionListener;
+import java.util.*;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.PriorityQueue;
@@ -17,6 +18,7 @@ public class HuffmanCodeSimulator extends JFrame {
     private JPanel treePanel;
     private CardLayout cLayout;
     private JPanel cPanel;
+    JLabel resultLabel = new JLabel();
 
     public HuffmanCodeSimulator() {
         try {
@@ -28,6 +30,9 @@ public class HuffmanCodeSimulator extends JFrame {
         setTitle("Huffman Code Simulator");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(550, 450);
+
+        resultLabel.setFont(new Font("Arial", Font.PLAIN, 16));
+        resultLabel.setPreferredSize(new Dimension(300, 30));
 
         // Initialize CardLayout and CardPanel
         cLayout = new CardLayout();
@@ -73,7 +78,7 @@ public class HuffmanCodeSimulator extends JFrame {
         buttonPanel.add(toStorageSavingsButton);
         buttonPanel.add(toHuffmanTreeButton);
         buttonPanel.add(toConvertTextButton);
-        buttonPanel.add(toConvertHuffmanCodeButton);
+        buttonPanel.add(toConvertHuffmanToText);
 
 
         // Centered toMenuButton Panel
@@ -89,6 +94,10 @@ public class HuffmanCodeSimulator extends JFrame {
         JPanel convertTextPanel = createConvertTextPanel();
         convertTextPanel.add(backToMenuPanel);
 
+        // Create huffman code conversion to text panel
+        JPanel convertHuffmanCodeToTextPanel = createHuffmanCodeToText();
+        convertHuffmanCodeToTextPanel.add(backToMenuPanel);
+
        // Create Huffman Tree Panel
         JPanel huffmanTreePanel = createHuffmanTreePanel();
         huffmanTreePanel.add(backToMenuPanel);
@@ -98,6 +107,7 @@ public class HuffmanCodeSimulator extends JFrame {
         cPanel.add(storageSavingsPanel, "Storage Savings");
         cPanel.add(huffmanTreePanel, "Huffman Tree");
         cPanel.add(convertTextPanel, "Convert Text to Huffman Code"); // consolacion
+        cPanel.add(convertHuffmanCodeToTextPanel, "Convert Huffman Code to Text");
         
 
         add(cPanel);
@@ -279,6 +289,61 @@ public class HuffmanCodeSimulator extends JFrame {
 
         resultPanel.add(resultLabel);
         resultPanel.add(huffmanCodeResult);
+        convertTextPanel.add(resultPanel);
+
+        return convertTextPanel;
+    }
+
+    // Angcaway
+    private JPanel createHuffmanCodeToText() {
+        JPanel convertTextPanel = new JPanel();
+        convertTextPanel.setBackground(new Color(245, 245, 245));
+        convertTextPanel.setLayout(new BoxLayout(convertTextPanel, BoxLayout.Y_AXIS));
+        convertTextPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        // Create the input panel with a text field
+        JPanel inputPanel = new JPanel();
+        inputPanel.setBackground(new Color(245, 245, 245));
+        inputPanel.setLayout(new FlowLayout(FlowLayout.LEFT));
+
+        // Create a text field for the user to input the Huffman code
+        JTextField convertTextField = new JTextField(20);
+        convertTextField.setFont(new Font("Arial", Font.PLAIN, 14));
+
+        // Create the Convert button
+        JButton convertToTextButton = createStyledButton(
+                "Convert to Text",
+                "ConvertToText",
+                e -> {
+                    String huffmanCode = convertTextField.getText();
+                    if (huffmanCode.trim().isEmpty()) {
+                        JOptionPane.showMessageDialog(this, "Please enter a valid Huffman code.", "Error", JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
+                    convertHuffmanToText(huffmanCode); // Call the method with the text from the input field
+                }
+        );
+
+        inputPanel.add(new JLabel("Enter Huffman Code:"));
+        inputPanel.add(convertTextField);
+        inputPanel.add(convertToTextButton);
+        convertTextPanel.add(inputPanel);
+
+        // Result Panel to display the decoded text
+        JPanel resultPanel = new JPanel();
+        resultPanel.setBackground(new Color(245, 245, 245));
+        resultPanel.setLayout(new BoxLayout(resultPanel, BoxLayout.Y_AXIS));
+        resultPanel.setBorder(BorderFactory.createTitledBorder(
+                BorderFactory.createEtchedBorder(), "Decoded Text",
+                TitledBorder.CENTER, TitledBorder.TOP, new Font("Arial", Font.BOLD, 14),
+                new Color(70, 130, 180))
+        );
+
+        // Initialize the resultLabel directly
+        resultLabel = new JLabel("");
+        resultLabel.setFont(new Font("Arial", Font.PLAIN, 14));
+
+        resultPanel.add(resultLabel);
         convertTextPanel.add(resultPanel);
 
         return convertTextPanel;
@@ -483,6 +548,56 @@ public class HuffmanCodeSimulator extends JFrame {
         // Display the Huffman code result
         JLabel resultLabel = (JLabel) ((JPanel) ((JPanel) cPanel.getComponent(3)).getComponent(1)).getComponent(1);
         resultLabel.setText(huffmanCodeResult.toString());
+    }
+
+    // Angcaway
+    private void convertHuffmanToText(String huffmanCode) {
+        System.out.println("Converting Huffman code: " + huffmanCode);
+
+        // Check if the input Huffman code is null or empty
+        if (huffmanCode == null || huffmanCode.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Invalid input! Please enter a Huffman code.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        // Initialize the Huffman code map for the word "hello"
+        Map<String, Character> huffmanCodeMap = new HashMap<>();
+        huffmanCodeMap.put("110", 'h');
+        huffmanCodeMap.put("101", 'e');
+        huffmanCodeMap.put("00", 'l');
+        huffmanCodeMap.put("111", 'o');
+
+        // List to store the decoded characters
+        StringBuilder decodedText = new StringBuilder();
+
+        // Process the input string and try to decode it
+        int i = 0;
+        while (i < huffmanCode.length()) {
+            // Try matching 3-bit code
+            if (i + 3 <= huffmanCode.length() && isValidHuffmanCode(huffmanCode.substring(i, i + 3))) {
+                String code = huffmanCode.substring(i, i + 3);
+                decodedText.append(huffmanCodeMap.get(code)); // Add decoded character
+                i += 3; // Move the index by 3 (since we just decoded a 3-bit segment)
+            }
+            // Try matching 2-bit code if 3-bit doesn't match
+            else if (i + 2 <= huffmanCode.length() && isValidHuffmanCode(huffmanCode.substring(i, i + 2))) {
+                String code = huffmanCode.substring(i, i + 2);
+                decodedText.append(huffmanCodeMap.get(code)); // Add decoded character
+                i += 2; // Move the index by 2 (since we decoded a 2-bit segment)
+            }
+            else {
+                // If we cannot find a valid code, show an error message and stop decoding
+                JOptionPane.showMessageDialog(this, "Invalid Huffman code segment: " + huffmanCode.substring(i, Math.min(i + 3, huffmanCode.length())), "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+        }
+
+        // Ensure the result label is updated correctly
+        if (resultLabel != null) {
+            resultLabel.setText(decodedText.toString());
+        } else {
+            System.out.println("Result label is null");
+        }
     }
 
     public static void main(String[] args) {

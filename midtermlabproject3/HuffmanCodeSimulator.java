@@ -552,7 +552,6 @@ public class HuffmanCodeSimulator extends JFrame {
 
     // Angcaway
     private void convertHuffmanToText(String huffmanCode) {
-        System.out.println("Converting Huffman code: " + huffmanCode);
 
         // Check if the input Huffman code is null or empty
         if (huffmanCode == null || huffmanCode.trim().isEmpty()) {

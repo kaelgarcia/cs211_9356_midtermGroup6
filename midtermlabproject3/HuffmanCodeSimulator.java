@@ -13,6 +13,10 @@ public class HuffmanCodeSimulator extends JFrame {
     private JTable table;
     private JProgressBar progressBar;
     private JLabel binaryLabel, huffmanLabel, storageLabel;
+    private HuffmanNode huffmanRoot;
+    private JPanel treePanel;
+    private CardLayout cLayout;
+    private JPanel cPanel;
 
     public HuffmanCodeSimulator() {
         try {
@@ -26,32 +30,35 @@ public class HuffmanCodeSimulator extends JFrame {
         setSize(550, 450);
 
         // Initialize CardLayout and CardPanel
-        CardLayout cLayout = new CardLayout();
-        JPanel cPanel = new JPanel(cLayout);
+        cLayout = new CardLayout();
+        cPanel = new JPanel(cLayout);
 
         // Menu Buttons
         JButton toMenuButton = createStyledButton(
                 "Back to Menu",
-                "BackToMenu", // Action Command (if needed for identification)
-                e -> cLayout.show(cPanel, "Menu")  // Action Listener
+                "BackToMenu", 
+                e -> cLayout.show(cPanel, "Menu")  
         );
 
         JButton toStorageSavingsButton = createStyledButton(
                 "Go to Storage Savings",
-                "StorageSavings", // Action Command (if needed for identification)
-                e -> cLayout.show(cPanel, "Storage Savings")  // Action Listener
+                "StorageSavings", 
+                e -> cLayout.show(cPanel, "Storage Savings")  
         );
 
-        /*
-            create new buttons for each option, use createStyledButton for easier formatting
-         */
+        JButton toHuffmanTreeButton = createStyledButton(
+                "View Huffman Tree",
+                "HuffmanTree",
+                e -> cLayout.show(cPanel, "Huffman Tree")
+        );
+
+        
 
         // Create Menu Panel with navigation buttons
         JPanel menuPanel = createMenuPanel();
         menuPanel.add(toStorageSavingsButton);
-        /*
-            add the buttons for each new option here
-         */
+        menuPanel.add(toHuffmanTreeButton);
+        
 
         // Centered toMenuButton Panel
         JPanel backToMenuPanel = createMenuPanel();
@@ -62,18 +69,15 @@ public class HuffmanCodeSimulator extends JFrame {
         JPanel storageSavingsPanel = createStorageSavingsPanel();
         storageSavingsPanel.add(backToMenuPanel);
 
-        /*
-            add other card layouts for each menu options here, include [backToMenuPanel] after every option
-            to give user option to return to the menu
-         */
+       // Create Huffman Tree Panel
+        JPanel huffmanTreePanel = createHuffmanTreePanel();
+        huffmanTreePanel.add(backToMenuPanel);
 
         // Add panels to the CardLayout panel
         cPanel.add(menuPanel, "Menu");
         cPanel.add(storageSavingsPanel, "Storage Savings");
-
-        /*
-            add the new card panels to the main cPanel
-         */
+        cPanel.add(huffmanTreePanel, "Huffman Tree");
+        
 
         add(cPanel);
         setLocationRelativeTo(null); // Center the window
@@ -170,7 +174,41 @@ public class HuffmanCodeSimulator extends JFrame {
         storageSavingsPanel.add(labelPanel);
         storageSavingsPanel.add(progressBar);
 
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        buttonPanel.setBackground(new Color(245, 245, 245));
+        JButton toMenuButton = createStyledButton(
+                "Back to Menu",
+                "BackToMenu",
+                e -> cLayout.show(cPanel, "Menu")
+        );
+        buttonPanel.add(toMenuButton);
+        storageSavingsPanel.add(buttonPanel);
         return storageSavingsPanel;
+    }
+
+    //Kerchaten
+    private JPanel createHuffmanTreePanel() {
+        JPanel huffmanTreePanel = new JPanel();
+        huffmanTreePanel.setBackground(new Color(245, 245, 245));
+        huffmanTreePanel.setLayout(new BoxLayout(huffmanTreePanel,
+                BoxLayout.Y_AXIS));
+        huffmanTreePanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10,
+                10));
+        // Add treePanel for drawing Huffman tree
+
+        treePanel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                if (huffmanRoot != null) {
+                    drawTree(g, huffmanRoot, getWidth() / 2, 30, getWidth() /
+                            4);
+                }
+            }
+        };
+        treePanel.setPreferredSize(new Dimension(600, 400));
+        huffmanTreePanel.add(treePanel);
+        return huffmanTreePanel;
     }
 
     // Kerchaten & Mabalot
@@ -184,18 +222,18 @@ public class HuffmanCodeSimulator extends JFrame {
         }
 
         // Build the Huffman Tree using HuffmanNode
-        HuffmanNode root = buildHuffmanTree(frequencyMap);
+        huffmanRoot = buildHuffmanTree(frequencyMap);
 
         // Generate Huffman codes
         Map<Character, String> huffmanCodes = new HashMap<>();
-        generateCodes(root, "", huffmanCodes); // this one
+        generateCodes(huffmanRoot, "", huffmanCodes);
 
         // Calculate bit lengths and compression percentage
         int binaryLength = input.length() * 7; // 7 bits per character in ASCII
         double compressionPercentage = calculateCompressionPercentage(binaryLength, huffmanCodes, frequencyMap);
 
         // Update the frequency table
-        updateFrequencyTable(frequencyMap, root);
+        updateFrequencyTable(frequencyMap, huffmanRoot);
 
         // Calculate Huffman length using the HuffmanNode methods
         int huffmanLength = 0;
@@ -208,27 +246,51 @@ public class HuffmanCodeSimulator extends JFrame {
         huffmanLabel.setText("Huffman Length: " + huffmanLength + " bits");
         progressBar.setValue((int) compressionPercentage);
         progressBar.setString(String.format("%.2f%%", compressionPercentage));
+        // Repaint the tree panel to show the Huffman tree
+        treePanel.repaint();
     }
 
+    //Kerchaten & Lawagan
+    private void drawTree(Graphics g, HuffmanNode node, int x, int y, int
+            horizontalOffset) {
+        if (node != null) {
+            g.drawOval(x, y, 30, 30); // Node as a circle
+            g.drawString(node.getCharacter() + ":" + node.getFrequency(), x +
+                    10, y + 20); // Label the node
+    // Draw left child
+            if (node.getLeft() != null) {
+                g.drawLine(x + 15, y + 30, x - horizontalOffset + 15, y + 80);
+    // Connect nodes
+                drawTree(g, node.getLeft(), x - horizontalOffset, y + 80,
+                        horizontalOffset / 2); // Recurse left
+            }
+    // Draw right child
+            if (node.getRight() != null) {
+                g.drawLine(x + 15, y + 30, x + horizontalOffset + 15, y + 80);
+    // Connect nodes
+                drawTree(g, node.getRight(), x + horizontalOffset, y + 80,
+                        horizontalOffset / 2); // Recurse right
+            }
+        }
+    }
     private HuffmanNode buildHuffmanTree(Map<Character, Integer> frequencyMap) {
         PriorityQueue<HuffmanNode> priorityQueue = new PriorityQueue<>();
-
-        // Create leaf nodes for each character and add to the priority queue
+    // Create leaf nodes for each character and add to the priority queue
         for (Map.Entry<Character, Integer> entry : frequencyMap.entrySet()) {
-            priorityQueue.add(new HuffmanNode(entry.getKey(), entry.getValue()));
+            priorityQueue.add(new HuffmanNode(entry.getKey(),
+                    entry.getValue()));
         }
-
-        // Build the tree by combining the smallest nodes
+    // Build the tree by combining the smallest nodes
         while (priorityQueue.size() > 1) {
             HuffmanNode left = priorityQueue.poll();
             HuffmanNode right = priorityQueue.poll();
-
-            HuffmanNode merged = new HuffmanNode(left.getFrequency() + right.getFrequency(), left, right);
+            HuffmanNode merged = new HuffmanNode(left.getFrequency() +
+                    right.getFrequency(), left, right);
             priorityQueue.add(merged);
         }
-
-        return priorityQueue.poll();  // Return the root of the tree
+        return priorityQueue.poll(); // Return the root of the tree
     }
+
 
     // Recursively generate Huffman codes
     private void generateCodes(HuffmanNode node, String code, Map<Character, String> huffmanCodes) {
@@ -245,15 +307,16 @@ public class HuffmanCodeSimulator extends JFrame {
     }
 
     // Kerchaten
-    private double calculateCompressionPercentage(int binaryLength, Map<Character, String> huffmanCodes, Map<Character, Integer> frequencyMap) {
-        // Calculate the Huffman Length directly within this method
+    private double calculateCompressionPercentage(int binaryLength,
+                                                  Map<Character, String> huffmanCodes, Map<Character, Integer> frequencyMap) {
+    // Calculate the Huffman Length directly within this method
         int huffmanLength = 0;
         for (Map.Entry<Character, Integer> entry : frequencyMap.entrySet()) {
-            // Use the getter method for getting the Huffman code length
-            huffmanLength += huffmanCodes.get(entry.getKey()).length() * entry.getValue();
+    // Use the getter method for getting the Huffman code length
+            huffmanLength += huffmanCodes.get(entry.getKey()).length() *
+                    entry.getValue();
         }
-
-        // Calculate and return the compression percentage
+    // Calculate and return the compression percentage
         return ((double) (binaryLength - huffmanLength) / binaryLength) * 100;
     }
 

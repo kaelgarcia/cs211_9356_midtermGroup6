@@ -1,4 +1,5 @@
-public class HuffmanNode implements Comparable<HuffmanNode> {
+//Contreras
+    public class HuffmanNode implements Comparable<HuffmanNode> {
     private char character;       
     private int frequency;       
     private HuffmanNode left;    

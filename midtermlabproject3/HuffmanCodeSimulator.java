@@ -10,12 +10,9 @@ import java.util.PriorityQueue;
 
 public class HuffmanCodeSimulator extends JFrame {
     private JTextField inputField;
-    private JTextArea decodedTextArea;
     private JTable table;
     private JProgressBar progressBar;
-    private JLabel binaryLabel, huffmanLabel, storageLabel, decodedTextLabel;
-    private HuffmanNode root;
-    private String code;
+    private JLabel binaryLabel, huffmanLabel, storageLabel;
 
     public HuffmanCodeSimulator() {
         try {
@@ -45,14 +42,6 @@ public class HuffmanCodeSimulator extends JFrame {
                 e -> cLayout.show(cPanel, "Storage Savings")  // Action Listener
         );
 
-        JButton toHuffmanToTextButton = createStyledButton(
-                "Go to Huffman To Text",
-                "HuffmanToText",
-                e -> {
-                    cLayout.show(cPanel, "Huffman to Text");
-                }
-        );
-
         /*
             create new buttons for each option, use createStyledButton for easier formatting
          */
@@ -60,7 +49,6 @@ public class HuffmanCodeSimulator extends JFrame {
         // Create Menu Panel with navigation buttons
         JPanel menuPanel = createMenuPanel();
         menuPanel.add(toStorageSavingsButton);
-        menuPanel.add(toHuffmanToTextButton);
         /*
             add the buttons for each new option here
          */
@@ -74,10 +62,6 @@ public class HuffmanCodeSimulator extends JFrame {
         JPanel storageSavingsPanel = createStorageSavingsPanel();
         storageSavingsPanel.add(backToMenuPanel);
 
-        // Create Huffman to Text Panel with back button
-        JPanel huffmanToTextPanel = createHuffmanCodeToText();
-        huffmanToTextPanel.add(backToMenuPanel);
-
         /*
             add other card layouts for each menu options here, include [backToMenuPanel] after every option
             to give user option to return to the menu
@@ -86,7 +70,6 @@ public class HuffmanCodeSimulator extends JFrame {
         // Add panels to the CardLayout panel
         cPanel.add(menuPanel, "Menu");
         cPanel.add(storageSavingsPanel, "Storage Savings");
-        cPanel.add(huffmanToTextPanel, "Huffman to Text");
 
         /*
             add the new card panels to the main cPanel
@@ -145,7 +128,7 @@ public class HuffmanCodeSimulator extends JFrame {
         storageSavingsPanel.add(inputPanel);
 
         // Table for Character Frequencies
-        table = new JTable(new DefaultTableModel(new Object[]{"Character", "Frequency", "Huffman Code"}, 0));
+        table = new JTable(new DefaultTableModel(new Object[]{"Character", "Frequency", "Huffman Tree"}, 0));
         table.setFont(new Font("Arial", Font.PLAIN, 14));
         table.getTableHeader().setFont(new Font("Arial", Font.BOLD, 14));
         table.getTableHeader().setBackground(new Color(100, 149, 237));
@@ -159,6 +142,7 @@ public class HuffmanCodeSimulator extends JFrame {
                 new Color(70, 130, 180)));
         tableScrollPane.setPreferredSize(new Dimension(400, 200));
         storageSavingsPanel.add(tableScrollPane);
+
 
         // Labels and Progress Bar
         binaryLabel = new JLabel("Binary Length: 0 bits");
@@ -189,60 +173,7 @@ public class HuffmanCodeSimulator extends JFrame {
         return storageSavingsPanel;
     }
 
-     // Angcaway
-    private JPanel createHuffmanCodeToText() {
-        JPanel huffmanToTextPanel = new JPanel();
-        huffmanToTextPanel.setBackground(new Color(245, 245, 245));
-        huffmanToTextPanel.setLayout(new BoxLayout(huffmanToTextPanel, BoxLayout.Y_AXIS));
-        huffmanToTextPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-
-        // Input Field Panel
-        JPanel inputPanel = new JPanel();
-        inputPanel.setBackground(new Color(245, 245, 245));
-        inputPanel.setLayout(new FlowLayout(FlowLayout.LEFT));
-
-        inputField = new JTextField(20);
-        inputField.setFont(new Font("Arial", Font.PLAIN, 14));
-        inputField.addActionListener(e -> huffmanCodeConverter());
-
-        JButton convertButton = createStyledButton(
-                "Convert to Text",
-                "huffmanCodeConverter",
-                e -> huffmanCodeConverter()
-        );
-
-        inputPanel.add(new JLabel("Enter Huffman Code:"));
-        inputPanel.add(inputField);
-        inputPanel.add(convertButton);
-        huffmanToTextPanel.add(inputPanel);
-
-        // Label to display decoded text
-        decodedTextLabel = new JLabel("Decoded Text: ");
-        decodedTextLabel.setFont(new Font("Arial", Font.PLAIN, 14));
-        huffmanToTextPanel.add(decodedTextLabel);
-
-        decodedTextArea = new JTextArea(5, 30);
-        decodedTextArea.setFont(new Font("Arial", Font.PLAIN, 14));
-        decodedTextArea.setLineWrap(true);
-        decodedTextArea.setWrapStyleWord(true);
-        decodedTextArea.setEditable(false);
-
-        JScrollPane decodedTextScrollPane = new JScrollPane(decodedTextArea);
-        decodedTextScrollPane.setPreferredSize(new Dimension(400, 100));
-        huffmanToTextPanel.add(decodedTextScrollPane);
-
-        binaryLabel = new JLabel("Binary Length: 0 bits");
-        binaryLabel.setFont(new Font("Arial", Font.PLAIN, 14));
-        huffmanToTextPanel.add(binaryLabel);
-
-        huffmanLabel = new JLabel("Huffman Length: 0 bits");
-        huffmanLabel.setFont(new Font("Arial", Font.PLAIN, 14));
-        huffmanToTextPanel.add(huffmanLabel);
-
-        return huffmanToTextPanel;
-    }
-
-    //Kerchaten   
+    // Kerchaten & Mabalot
     private void convertToHuffman() {
         String input = inputField.getText();
         Map<Character, Integer> frequencyMap = new HashMap<>();
@@ -279,8 +210,6 @@ public class HuffmanCodeSimulator extends JFrame {
         progressBar.setString(String.format("%.2f%%", compressionPercentage));
     }
 
-
-    //Kerchaten
     private HuffmanNode buildHuffmanTree(Map<Character, Integer> frequencyMap) {
         PriorityQueue<HuffmanNode> priorityQueue = new PriorityQueue<>();
 
@@ -306,7 +235,6 @@ public class HuffmanCodeSimulator extends JFrame {
         if (node == null) {
             return;
         }
-
         // Check if the node is a leaf using the isLeaf() method
         if (node.isLeaf()) {
             huffmanCodes.put(node.getCharacter(), code);
@@ -330,12 +258,12 @@ public class HuffmanCodeSimulator extends JFrame {
     }
 
     // Mabalot
-    private void updateFrequencyTable(Map<Character, Integer> frequencyMap) {
+    private void updateFrequencyTable(Map<Character, Integer> frequencyMap, HuffmanNode root) {
         DefaultTableModel model = (DefaultTableModel) table.getModel();
         model.setRowCount(0);  // Clear the table
         Map<Character, String> huffmanCodes = new HashMap<>();
         generateCodes(root, "", huffmanCodes);
-        for (Map.Entry<Character, Integer> frequencyMap, HuffmanNode root) {
+        for (Map.Entry<Character, Integer> entry : frequencyMap.entrySet()) {
             Character character = entry.getKey();
             Integer frequency = entry.getValue();
             String huffmanCode = huffmanCodes.get(character);
@@ -343,50 +271,6 @@ public class HuffmanCodeSimulator extends JFrame {
         }
     }
 
-    // Angcaway
-    private String huffmanCodeConverter() {
-        if (root == null) { // Checks if the Huffman tree has been initialized
-            throw new IllegalStateException("Huffman Tree not initialized.");
-        }
-
-        code = inputField.getText();  // Huffman code input
-        StringBuilder decodedText = new StringBuilder(); // Builds decoded text character by character
-        HuffmanNode current = root;  // Start traversal from the root node
-
-        for (char bit : code.toCharArray()) {  // Iterate over each character (bit) in the Huffman Code
-            // Traverse left (0) or right (1) based on the bit
-            current = (bit == '0') ? current.getLeft() : current.getRight();
-
-            // If a leaf node is reached, append the character and reset traversal to the root
-            if (current.isLeaf()) {
-                decodedText.append(current.getCharacter());  // Append decoded character
-                current = root;  // Reset to root after decoding a character
-            }
-        }
-
-        return decodedText.toString();  // Return the decoded text
-    }
-
-    // Angcaway
-    public void setRoot(HuffmanNode root) {
-        this.root = root;
-    }
-
-     // Method to display the decoded text
-    public void displayText(String text) {
-        if (text.isEmpty()) {
-            errorPrompt("No valid text to display.");
-        } else {
-            System.out.println("Decoded Text: " + text);
-        }
-    }
-
-    // Method to display an error message
-    public void errorPrompt(String message) {
-        System.out.println("Error: " + message);
-    }
-
-    
     public static void main(String[] args) {
         SwingUtilities.invokeLater(HuffmanCodeSimulator::new);
     }

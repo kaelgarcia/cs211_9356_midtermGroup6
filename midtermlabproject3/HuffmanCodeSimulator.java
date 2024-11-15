@@ -114,24 +114,7 @@ public class HuffmanCodeSimulator extends JFrame {
         setLocationRelativeTo(null); // Center the window
         setVisible(true);
     }
-    // Dummy Panel papatangal nalang if maayos na
-    private JPanel createConvertHuffmanCode() {
-        JPanel convertHuffmanCodePanel = new JPanel();
-        convertHuffmanCodePanel.setBackground(new Color(245, 245, 245));
-        convertHuffmanCodePanel.setLayout(new BoxLayout(convertHuffmanCodePanel, BoxLayout.Y_AXIS));
-        convertHuffmanCodePanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // Dummy Convert Huffman Code Button
-        JButton convertHuffmanCodeButton = createStyledButton(
-                "Convert Huffman Code",
-                "ConvertHuffmanCode",
-                e -> JOptionPane.showMessageDialog(this, "Convert Huffman Code button clicked!")
-        );
-
-        convertHuffmanCodePanel.add(convertHuffmanCodeButton);
-
-        return convertHuffmanCodePanel;
-    }
 
     // Creates default button style
     private JButton createStyledButton(String text, String actionCommand, ActionListener actionListener) {

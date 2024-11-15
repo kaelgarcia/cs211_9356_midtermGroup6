@@ -46,6 +46,12 @@ public class HuffmanCodeSimulator extends JFrame {
                 e -> cLayout.show(cPanel, "Storage Savings")  
         );
 
+         JButton toConvertTextButton = createStyledButton(
+                "Convert Text to Huffman Code",
+                "ConvertTextToHuffmanCode",
+                e -> cLayout.show(cPanel, "Convert Text to Huffman Code")
+        );
+
         JButton toHuffmanTreeButton = createStyledButton(
                 "View Huffman Tree",
                 "HuffmanTree",
@@ -58,7 +64,7 @@ public class HuffmanCodeSimulator extends JFrame {
         JPanel menuPanel = createMenuPanel();
         menuPanel.add(toStorageSavingsButton);
         menuPanel.add(toHuffmanTreeButton);
-        
+        menuPanel.add(toConvertTextButton);
 
         // Centered toMenuButton Panel
         JPanel backToMenuPanel = createMenuPanel();
@@ -387,6 +393,48 @@ public class HuffmanCodeSimulator extends JFrame {
             String huffmanCode = huffmanCodes.get(character);
             model.addRow(new Object[]{character, frequency, huffmanCode});
         }
+    }
+
+     // Garcia
+    private void convertTextToHuffmanCode(String inputText) {
+        // Check if the input text is null or empty
+        if (inputText == null || inputText.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Invalid input! Please enter some text.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        // Check if all characters in the input are valid ASCII characters (0 to 127)
+        for (char c : inputText.toCharArray()) {
+            if ((int) c > 127) { // ASCII character codes are from 0 to 127
+                JOptionPane.showMessageDialog(this, "Invalid input! Only ASCII characters are allowed.", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+        }
+
+        // Map to hold character frequencies
+        Map<Character, Integer> frequencyMap = new HashMap<>();
+
+        // Count frequency of each character
+        for (char c : inputText.toCharArray()) {
+            frequencyMap.put(c, frequencyMap.getOrDefault(c, 0) + 1);
+        }
+
+        // Build the Huffman tree
+        HuffmanNode root = buildHuffmanTree(frequencyMap);
+
+        // Generate Huffman codes
+        Map<Character, String> huffmanCodes = new HashMap<>();
+        generateCodes(root, "", huffmanCodes);
+
+        // Create a string representing the Huffman code for each character
+        StringBuilder huffmanCodeResult = new StringBuilder();
+        for (char c : inputText.toCharArray()) {
+            huffmanCodeResult.append(huffmanCodes.get(c)).append(" ");
+        }
+
+        // Display the Huffman code result
+        JLabel resultLabel = (JLabel) ((JPanel) ((JPanel) cPanel.getComponent(3)).getComponent(1)).getComponent(1);
+        resultLabel.setText(huffmanCodeResult.toString());
     }
 
     public static void main(String[] args) {

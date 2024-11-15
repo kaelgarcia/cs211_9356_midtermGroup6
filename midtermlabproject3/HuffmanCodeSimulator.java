@@ -58,13 +58,23 @@ public class HuffmanCodeSimulator extends JFrame {
                 e -> cLayout.show(cPanel, "Huffman Tree")
         );
 
+        JButton toConvertHuffmanCodeButton = createStyledButton(
+                "Convert Huffman Code to Text",
+                "ConvertHuffmanCodeToText",
+                e -> cLayout.show(cPanel, "Convert Huffman Code to Text")
+        );
+
         
 
         // Create Menu Panel with navigation buttons
         JPanel menuPanel = createMenuPanel();
-        menuPanel.add(toStorageSavingsButton);
-        menuPanel.add(toHuffmanTreeButton);
-        menuPanel.add(toConvertTextButton);
+        // Add buttons to the button panel
+        JPanel buttonPanel = (JPanel) menuPanel.getComponent(1);
+        buttonPanel.add(toStorageSavingsButton);
+        buttonPanel.add(toHuffmanTreeButton);
+        buttonPanel.add(toConvertTextButton);
+        buttonPanel.add(toConvertHuffmanCodeButton);
+
 
         // Centered toMenuButton Panel
         JPanel backToMenuPanel = createMenuPanel();
@@ -94,6 +104,24 @@ public class HuffmanCodeSimulator extends JFrame {
         setLocationRelativeTo(null); // Center the window
         setVisible(true);
     }
+    // Dummy Panel papatangal nalang if maayos na
+    private JPanel createConvertHuffmanCode() {
+        JPanel convertHuffmanCodePanel = new JPanel();
+        convertHuffmanCodePanel.setBackground(new Color(245, 245, 245));
+        convertHuffmanCodePanel.setLayout(new BoxLayout(convertHuffmanCodePanel, BoxLayout.Y_AXIS));
+        convertHuffmanCodePanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        // Dummy Convert Huffman Code Button
+        JButton convertHuffmanCodeButton = createStyledButton(
+                "Convert Huffman Code",
+                "ConvertHuffmanCode",
+                e -> JOptionPane.showMessageDialog(this, "Convert Huffman Code button clicked!")
+        );
+
+        convertHuffmanCodePanel.add(convertHuffmanCodeButton);
+
+        return convertHuffmanCodePanel;
+    }
 
     // Creates default button style
     private JButton createStyledButton(String text, String actionCommand, ActionListener actionListener) {
@@ -108,9 +136,18 @@ public class HuffmanCodeSimulator extends JFrame {
 
     private JPanel createMenuPanel() {
         JPanel menuPanel = new JPanel();
-        menuPanel.setLayout(new BoxLayout(menuPanel, BoxLayout.Y_AXIS));  // Vertical layout for buttons
+        menuPanel.setLayout(new BorderLayout());  // Use BorderLayout for better control over components
         menuPanel.setBackground(new Color(245, 245, 245));  // Set a light background color
         menuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        // Create and add the title label at the top
+        JLabel titleLabel = new JLabel("Huffman Simulator", JLabel.CENTER);
+        titleLabel.setFont(new Font("Oswald", Font.BOLD, 24));  // Set font for the title
+        menuPanel.add(titleLabel, BorderLayout.NORTH);
+
+        // Create a panel for the buttons and center them
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        menuPanel.add(buttonPanel, BorderLayout.CENTER);
 
         return menuPanel;
     }
@@ -247,7 +284,10 @@ public class HuffmanCodeSimulator extends JFrame {
         return convertTextPanel;
     }
 
-    //Kerchaten
+    /**
+     * Create a panel for drawing the Huffman tree
+     * @return the panel for drawing the Huffman tree
+     */
     private JPanel createHuffmanTreePanel() {
         JPanel huffmanTreePanel = new JPanel();
         huffmanTreePanel.setBackground(new Color(245, 245, 245));
@@ -311,7 +351,15 @@ public class HuffmanCodeSimulator extends JFrame {
         treePanel.repaint();
     }
 
-    //Kerchaten & Lawagan
+    /**
+     * Draw the Huffman tree using the Graphics object
+     *
+     * @param g Graphics object
+     * @param node HuffmanNode to draw
+     * @param x x-coordinate of the node
+     * @param y y-coordinate of the node
+     * @param horizontalOffset horizontal offset between nodes
+     */
     private void drawTree(Graphics g, HuffmanNode node, int x, int y, int
             horizontalOffset) {
         if (node != null) {
